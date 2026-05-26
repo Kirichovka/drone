@@ -1,0 +1,5 @@
+D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm-install/pioasm/pioasm.exe
+D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm-install/pioasm/pioasmTargets.cmake
+D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm-install/pioasm/pioasmTargets-release.cmake
+D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm-install/pioasm/pioasmConfig.cmake
+D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm-install/pioasm/pioasmConfigVersion.cmake

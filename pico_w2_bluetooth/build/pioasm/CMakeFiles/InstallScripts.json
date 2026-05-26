@@ -1,0 +1,7 @@
+{
+	"InstallScripts" : 
+	[
+		"D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm/cmake_install.cmake"
+	],
+	"Parallel" : false
+}

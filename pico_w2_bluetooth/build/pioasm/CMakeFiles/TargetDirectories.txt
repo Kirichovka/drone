@@ -1,0 +1,7 @@
+D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm/CMakeFiles/pioasm.dir
+D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm/CMakeFiles/edit_cache.dir
+D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm/CMakeFiles/rebuild_cache.dir
+D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm/CMakeFiles/list_install_components.dir
+D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm/CMakeFiles/install.dir
+D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm/CMakeFiles/install/local.dir
+D:/Thomas/IoT/code/test/iot_mqtt_services/pico_w2_bluetooth/build/pioasm/CMakeFiles/install/strip.dir

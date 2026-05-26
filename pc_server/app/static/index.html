@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.ico" type="image/svg+xml">
+  <title>IoT Control</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f4;
+      --surface: #ffffff;
+      --line: #d9ddd3;
+      --text: #20251f;
+      --muted: #697064;
+      --accent: #11786f;
+      --accent-dark: #0b5e57;
+      --danger: #a33a2a;
+      --warn: #9a6b12;
+      --ok: #267245;
+      --shadow: 0 12px 30px rgba(40, 48, 38, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      font-size: 15px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    input,
+    textarea,
+    select,
+    button {
+      font: inherit;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      padding: 9px 10px;
+      outline: none;
+    }
+
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(17, 120, 111, 0.12);
+    }
+
+    textarea {
+      min-height: 86px;
+      resize: vertical;
+    }
+
+    button {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      padding: 8px 12px;
+      cursor: pointer;
+      font-weight: 650;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    button.primary {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover {
+      background: var(--accent-dark);
+      color: #fff;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+      gap: 18px;
+    }
+
+    section {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(220px, 320px) auto auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      color: var(--muted);
+      background: #fbfcf9;
+      white-space: nowrap;
+    }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .servo-row {
+      display: grid;
+      grid-template-columns: 82px minmax(160px, 1fr) 86px 78px;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .servo-row:first-of-type {
+      border-top: 0;
+    }
+
+    .servo-name {
+      font-weight: 750;
+    }
+
+    input[type="range"] {
+      padding: 0;
+      accent-color: var(--accent);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .display-form {
+      display: grid;
+      gap: 12px;
+    }
+
+    .image-options {
+      display: grid;
+      grid-template-columns: 1fr 120px 92px;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .checkbox {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      color: var(--text);
+    }
+
+    .checkbox input {
+      width: auto;
+    }
+
+    pre {
+      min-height: 180px;
+      max-height: 360px;
+      overflow: auto;
+      margin: 0;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      background: #1f241f;
+      color: #e9f1e3;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .readout {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 10px;
+      background: #fbfcf9;
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      margin-bottom: 4px;
+    }
+
+    .metric strong {
+      font-size: 20px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      max-width: min(420px, calc(100vw - 36px));
+      border-radius: 8px;
+      padding: 12px 14px;
+      background: #20251f;
+      color: #fff;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 160ms ease, transform 160ms ease;
+      pointer-events: none;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+
+    @media (max-width: 860px) {
+      header,
+      main {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      header,
+      .toolbar,
+      main,
+      .image-options {
+        grid-template-columns: 1fr;
+      }
+
+      header {
+        align-items: stretch;
+      }
+
+      .servo-row {
+        grid-template-columns: 1fr 76px;
+      }
+
+      .servo-row input[type="range"],
+      .servo-row button {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>IoT Control</h1>
+    <div class="toolbar">
+      <label>
+        Device ID
+        <input id="deviceId" value="raspi-01" autocomplete="off">
+      </label>
+      <button id="refreshBtn" type="button">Обновить</button>
+      <span id="connectionState" class="status-pill">ожидание</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section>
+        <h2>Сервы</h2>
+        <div id="servoControls"></div>
+        <div class="button-row">
+          <button type="button" data-all-angle="0">Все 0</button>
+          <button type="button" data-all-angle="90" class="primary">Все 90</button>
+          <button type="button" data-all-angle="180">Все 180</button>
+          <button id="servoSweep" type="button">Тест 0-3</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>OLED дисплей</h2>
+        <div class="display-form">
+          <div class="button-row">
+            <button id="displayDefault" type="button" class="primary">Дрон по умолчанию</button>
+            <button id="displayClear" type="button">Очистить</button>
+          </div>
+
+          <label>
+            Текст на экране
+            <textarea id="displayText" maxlength="256">Hello drone</textarea>
+          </label>
+          <div class="button-row">
+            <button id="sendText" type="button">Показать текст</button>
+            <label class="checkbox">
+              <input id="centerText" type="checkbox">
+              Центрировать
+            </label>
+          </div>
+
+          <label>
+            Изображение
+            <input id="imageFile" type="file" accept="image/*">
+          </label>
+          <div class="image-options">
+            <label>
+              Режим
+              <select id="fitMode">
+                <option value="contain">contain</option>
+                <option value="cover">cover</option>
+                <option value="stretch">stretch</option>
+              </select>
+            </label>
+            <label>
+              Порог
+              <input id="threshold" type="number" min="0" max="255" value="128">
+            </label>
+            <label class="checkbox">
+              <input id="invertImage" type="checkbox">
+              Инверт
+            </label>
+          </div>
+          <button id="sendImage" type="button">Показать изображение</button>
+        </div>
+      </section>
+    </div>
+
+    <section>
+      <h2>Pico W2 джойстик</h2>
+      <div class="readout">
+        <div class="metric"><span>X</span><strong id="joyX">-</strong></div>
+        <div class="metric"><span>Y</span><strong id="joyY">-</strong></div>
+        <div class="metric"><span>Кнопка</span><strong id="joyButton">-</strong></div>
+        <div class="metric"><span>Роутер</span><strong id="joyRouter">-</strong></div>
+      </div>
+      <h2>Статус устройства</h2>
+      <pre id="deviceStatus">{}</pre>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const servoChannels = [0, 1, 2, 3];
+    const servoControls = document.querySelector("#servoControls");
+    const deviceInput = document.querySelector("#deviceId");
+    const statusEl = document.querySelector("#deviceStatus");
+    const connectionState = document.querySelector("#connectionState");
+    const toast = document.querySelector("#toast");
+    const timers = new Map();
+    const joystickDeviceId = "pico-joystick-01";
+
+    deviceInput.value = localStorage.getItem("deviceId") || "raspi-01";
+
+    function deviceId() {
+      const value = deviceInput.value.trim() || "raspi-01";
+      localStorage.setItem("deviceId", value);
+      return encodeURIComponent(value);
+    }
+
+    function showToast(message, isError = false) {
+      toast.textContent = message;
+      toast.classList.toggle("error", isError);
+      toast.classList.add("visible");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("visible"), 2400);
+    }
+
+    async function request(path, options = {}) {
+      const response = await fetch(path, options);
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(detail || response.statusText);
+      }
+      return response.json();
+    }
+
+    async function sendJson(path, payload) {
+      return request(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    function sendServo(channel, angle) {
+      const key = `servo-${channel}`;
+      window.clearTimeout(timers.get(key));
+      timers.set(key, window.setTimeout(async () => {
+        try {
+          await sendJson(`/devices/${deviceId()}/servo`, { channel, angle: Number(angle) });
+          showToast(`Серво ${channel}: ${angle}`);
+          refreshStatus();
+        } catch (error) {
+          showToast(error.message, true);
+        }
+      }, 160));
+    }
+
+    function buildServoControls() {
+      servoControls.innerHTML = "";
+      servoChannels.forEach((channel) => {
+        const row = document.createElement("div");
+        row.className = "servo-row";
+        row.innerHTML = `
+          <div class="servo-name">Servo ${channel}</div>
+          <input type="range" min="0" max="180" value="90">
+          <input type="number" min="0" max="180" value="90">
+          <button type="button">Send</button>
+        `;
+        const range = row.querySelector("input[type='range']");
+        const number = row.querySelector("input[type='number']");
+        const button = row.querySelector("button");
+
+        range.addEventListener("input", () => {
+          number.value = range.value;
+          sendServo(channel, range.value);
+        });
+        number.addEventListener("change", () => {
+          const value = Math.max(0, Math.min(180, Number(number.value || 0)));
+          number.value = value;
+          range.value = value;
+          sendServo(channel, value);
+        });
+        button.addEventListener("click", () => sendServo(channel, number.value));
+        servoControls.appendChild(row);
+      });
+    }
+
+    async function sendAllServos(angle) {
+      try {
+        await sendJson(`/devices/${deviceId()}/servo/all`, { angle: Number(angle) });
+        document.querySelectorAll(".servo-row").forEach((row) => {
+          row.querySelector("input[type='range']").value = angle;
+          row.querySelector("input[type='number']").value = angle;
+        });
+        showToast(`Все сервы: ${angle}`);
+        refreshStatus();
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    async function sweepServos() {
+      try {
+        await sendJson(`/devices/${deviceId()}/servo/sweep`, {
+          channels: servoChannels,
+          angles: [0, 90, 180, 90],
+          delay_ms: 650,
+          repeat: 1
+        });
+        document.querySelectorAll(".servo-row").forEach((row) => {
+          row.querySelector("input[type='range']").value = 90;
+          row.querySelector("input[type='number']").value = 90;
+        });
+        showToast("Тест серв отправлен");
+        refreshStatus();
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    }
+
+    async function refreshStatus() {
+      try {
+        const data = await request(`/devices/${deviceId()}`);
+        statusEl.textContent = JSON.stringify(data, null, 2);
+        if (data.known && data.last_seen) {
+          connectionState.textContent = `online: ${data.last_seen}`;
+          connectionState.style.color = "var(--ok)";
+        } else {
+          connectionState.textContent = "ожидаю MQTT от Raspberry Pi";
+          connectionState.style.color = "var(--warn)";
+        }
+      } catch (error) {
+        statusEl.textContent = "{}";
+        connectionState.textContent = "ошибка API";
+        connectionState.style.color = "var(--danger)";
+      }
+    }
+
+    async function refreshJoystickStatus() {
+      try {
+        const [joystick, target] = await Promise.all([
+          request(`/devices/${joystickDeviceId}`),
+          request(`/devices/raspi-01`)
+        ]);
+        const joy = joystick.status?.joystick || joystick.telemetry || {};
+        const router = target.status?.joystick_router || {};
+        document.querySelector("#joyX").textContent = joy.x ?? "-";
+        document.querySelector("#joyY").textContent = joy.y ?? "-";
+        document.querySelector("#joyButton").textContent = joy.button ? "stop" : "off";
+        document.querySelector("#joyRouter").textContent = router.event || (joystick.known ? "online" : "-");
+      } catch (error) {
+        document.querySelector("#joyX").textContent = "-";
+        document.querySelector("#joyY").textContent = "-";
+        document.querySelector("#joyButton").textContent = "-";
+        document.querySelector("#joyRouter").textContent = "-";
+      }
+    }
+
+    document.querySelector("#refreshBtn").addEventListener("click", refreshStatus);
+    document.querySelectorAll("[data-all-angle]").forEach((button) => {
+      button.addEventListener("click", () => sendAllServos(button.dataset.allAngle));
+    });
+    document.querySelector("#servoSweep").addEventListener("click", sweepServos);
+
+    document.querySelector("#displayDefault").addEventListener("click", async () => {
+      try {
+        await request(`/devices/${deviceId()}/display/default`, { method: "POST" });
+        showToast("На дисплей отправлен дрон");
+        refreshStatus();
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    });
+
+    document.querySelector("#displayClear").addEventListener("click", async () => {
+      try {
+        await request(`/devices/${deviceId()}/display/clear`, { method: "POST" });
+        showToast("Дисплей очищен");
+        refreshStatus();
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    });
+
+    document.querySelector("#sendText").addEventListener("click", async () => {
+      try {
+        await sendJson(`/devices/${deviceId()}/display/text`, {
+          text: document.querySelector("#displayText").value,
+          center: document.querySelector("#centerText").checked
+        });
+        showToast("Текст отправлен");
+        refreshStatus();
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    });
+
+    document.querySelector("#sendImage").addEventListener("click", async () => {
+      const file = document.querySelector("#imageFile").files[0];
+      if (!file) {
+        showToast("Выбери изображение", true);
+        return;
+      }
+
+      const params = new URLSearchParams({
+        fit: document.querySelector("#fitMode").value,
+        threshold: document.querySelector("#threshold").value,
+        invert: document.querySelector("#invertImage").checked ? "true" : "false"
+      });
+      const form = new FormData();
+      form.append("image", file);
+
+      try {
+        await request(`/devices/${deviceId()}/display/image?${params}`, {
+          method: "POST",
+          body: form
+        });
+        showToast("Изображение отправлено");
+        refreshStatus();
+      } catch (error) {
+        showToast(error.message, true);
+      }
+    });
+
+    deviceInput.addEventListener("change", refreshStatus);
+    buildServoControls();
+    refreshStatus();
+    refreshJoystickStatus();
+    window.setInterval(refreshStatus, 2500);
+    window.setInterval(refreshJoystickStatus, 300);
+  </script>
+</body>
+</html>

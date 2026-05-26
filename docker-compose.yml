@@ -1,0 +1,38 @@
+services:
+  mqtt-broker:
+    image: eclipse-mosquitto:2
+    container_name: iot-mqtt-broker
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - mqtt-data:/mosquitto/data
+      - mqtt-log:/mosquitto/log
+
+  pc-server:
+    build:
+      context: ./pc_server
+    container_name: iot-pc-server
+    restart: unless-stopped
+    depends_on:
+      - mqtt-broker
+    environment:
+      MQTT_HOST: mqtt-broker
+      MQTT_PORT: 1883
+      MQTT_TOPIC_PREFIX: iot
+      JOYSTICK_TO_MOTORS_ENABLED: "true"
+      JOYSTICK_SOURCE_DEVICE: pico-joystick-01
+      JOYSTICK_TARGET_DEVICE: raspi-01
+      JOYSTICK_DEADZONE: "0.12"
+      JOYSTICK_COMMAND_INTERVAL_MS: "120"
+      JOYSTICK_HOLD_MS: "450"
+      JOYSTICK_BUTTON_STOPS: "true"
+      BLUETOOTH_CONTROLLER_SOURCE_DEVICE: raspi-01
+      BLUETOOTH_CONTROLLER_STATUS_KEY: controller
+    ports:
+      - "8000:8000"
+
+volumes:
+  mqtt-data:
+  mqtt-log:
